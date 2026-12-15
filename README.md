@@ -6,7 +6,7 @@ Run Codex, Claude Code or Grok in named GNU Screen sessions. Detach with `Ctrl-a
 
 ## Install
 
-Use Node.js 22.22 or later, GNU Screen 4.6 or later and the CLI of each agent you plan to run. The core has no npm dependencies.
+Use Node.js 20 or later, GNU Screen 4.6 or later and the CLI of each agent you plan to run. The core has no npm dependencies.
 
 - Linux requires access to the agent's processes in `/proc`, plus `flock` and `prlimit` from util-linux.
 - On macOS, run `brew install screen` and put Homebrew first in `PATH`. Check `screen -v`. The built-in Screen lacks the required query support. Process discovery uses the system `ps`, `lsof` and `stty`. Live verification on macOS is pending.

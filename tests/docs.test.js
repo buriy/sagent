@@ -1,10 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {globSync,readFileSync,existsSync} from "node:fs";
+import {readdirSync,readFileSync,existsSync} from "node:fs";
 import {dirname,join} from "node:path";
 
 test("English originals, Russian translations and local links match", () => {
-  const files = new Set(globSync(["*.md","docs/**/*.md"]));
+  const files = new Set();
+  function visit(dir) {
+    for (const entry of readdirSync(dir,{withFileTypes:true})) {
+      const file = join(dir,entry.name);
+      if (entry.isDirectory() && (dir !== "." || file === "docs")) visit(file);
+      if (entry.isFile() && file.endsWith(".md")) files.add(file);
+    }
+  }
+  visit(".");
   assert.ok(files.has("README.md"));
   for (const file of files) {
     const other = file.endsWith(".RU.md") ? file.replace(/\.RU\.md$/,".md") : file.replace(/\.md$/,".RU.md");

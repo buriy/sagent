@@ -16,6 +16,10 @@ test("the ACP archive ships sagent only and relies on host Screen and Node.js", 
     rmdirSync(out);
   });
   execFileSync(process.execPath, ["package-acp.mjs", out], {timeout: 15000});
+  const manifest = JSON.parse(readFileSync(join(out,"sagent.json")));
+  assert.equal(manifest.version,version);
+  for (const binary of Object.values(manifest.distribution.binary))
+    assert.equal(binary.archive,name);
   const members = execFileSync("tar", ["-tzf", join(out, name)], {encoding: "utf8", timeout: 5000})
     .trimEnd().split("\n");
   assert.deepEqual(members.sort(), files);

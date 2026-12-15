@@ -1,6 +1,6 @@
 import test, {after} from "node:test";
 import {fixture} from "./stubs.js";
-import {readdirSync,statSync,realpathSync} from "node:fs";
+import {readFileSync,readdirSync,statSync,realpathSync} from "node:fs";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {randomUUID} from "node:crypto";
@@ -17,7 +17,9 @@ function run(requests, owner=scope) {
   });
   assert.equal(result.status,0,result.stderr);
   const responses = result.stdout.trim().split("\n").map(line=>JSON.parse(line));
-  assert.equal(responses.shift().result.protocolVersion,2);
+  const init = responses.shift().result;
+  assert.equal(init.protocolVersion,2);
+  assert.equal(init.info.version,JSON.parse(readFileSync("core/package.json")).version);
   return responses;
 }
 

@@ -1,4 +1,36 @@
+import {readdirSync, statSync} from "node:fs";
+import {join} from "node:path";
 import { externalMessage } from "./harness.js";
+
+// Limit traversal to the agent's known layout. Never follow nested directory links.
+export function transcriptPaths(harness, root, id) {
+  const codex = harness === "codex";
+  function matches(dir, entry) {
+    const {name} = entry;
+    if (harness === "grok") return entry.isDirectory() && (!id || name === id) &&
+      statSync(join(dir, name, "updates.jsonl"), {throwIfNoEntry:false})?.isFile();
+    if (!entry.isFile()) return false;
+    if (codex) return name.startsWith("rollout-") && name.endsWith("-" + id + ".jsonl");
+    return id ? name === id + ".jsonl" : name.endsWith(".jsonl");
+  }
+  const paths = [];
+  function visit(dir, depth) {
+    let entries;
+    try { entries = readdirSync(dir, {withFileTypes:true}); }
+    catch (error) { if (error.code === "ENOENT") return; throw error; }
+    for (const entry of entries) {
+      const name = entry.name;
+      if (name.startsWith(".")) continue;
+      if (depth) {
+        if (entry.isDirectory()) visit(join(dir,name),depth-1);
+        continue;
+      }
+      if (matches(dir, entry)) paths.push(join(dir,name));
+    }
+  }
+  visit(join(root,harness === "claude" ? "projects" : "sessions"),codex ? 3 : 1);
+  return paths;
+}
 
 const BLOCK = 65536;
 

@@ -27,9 +27,8 @@ package-acp: test
 	node package-acp.mjs "$(OUT)" "$(ARCHIVE_URL)"
 
 lint:
-	set -e; for f in bin/* core/*.js *.mjs tests/*.js tests/*.mjs; do \
-		if test -f "$$f" && test "$$f" != bin/package.json; then node --check "$$f"; fi; \
-	done
+	set -e; for f in bin/s*; do node --check < "$$f"; done
+	set -e; for f in core/*.js *.mjs tests/*.js tests/*.mjs; do node --check "$$f"; done
 
 test-resume:
 	set -e; for p in scodex sclaude sgrok; do echo "== $$p"; SAGENT_BIN="$(PREFIX)" node tests/resume.mjs $$p; done

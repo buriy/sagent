@@ -1,10 +1,9 @@
 #!/usr/bin/env node
-import {basename} from "node:path";
-import {main, rename} from "../core/cli.js";
+const {basename} = require("node:path");
 
 const command = basename(process.argv[1]);
 const args = process.argv.slice(2);
-try {
+import("../core/cli.js").then(async ({main, rename}) => {
   if (command === "srename") {
     if (args.length !== 2) throw new Error("Usage: srename OLD NEW");
     rename(...args);
@@ -21,7 +20,7 @@ try {
     }
     await main(profile,args);
   }
-} catch (error) {
+}).catch(error => {
   console.error("ERROR:",error.message);
   process.exitCode = 1;
-}
+});

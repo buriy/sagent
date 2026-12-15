@@ -2,7 +2,8 @@ import {checkScreen} from "./darwin.js";
 import {spawn, spawnSync} from "node:child_process";
 import {constants, hostname, tmpdir} from "node:os";
 import {closeSync, existsSync, mkdirSync, openSync, readFileSync, statSync, unlinkSync, writeFileSync} from "node:fs";
-import {join, resolve} from "node:path";
+import {join} from "node:path";
+import {fileURLToPath} from "node:url";
 import {randomUUID} from "node:crypto";
 import {setTimeout as delay} from "node:timers/promises";
 import {once} from "node:events";
@@ -10,7 +11,7 @@ import {harnesses, bbScreenName} from "./harness.js";
 import {checkName, harnessFor, history, moveRegistration, networkArgs, registration, running,
   save, savedById, snapshot, snapshots, transcript, uuid} from "./sessions.js";
 
-const bin = resolve(import.meta.dirname,"../bin");
+const bin = fileURLToPath(new URL("../bin",import.meta.url));
 const self = join(bin,"sagent");
 const screenEnv = {...process.env, TERM:"xterm-256color"};
 const host = hostname().split(".")[0];

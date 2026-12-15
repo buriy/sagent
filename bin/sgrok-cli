@@ -1,5 +1,3 @@
 #!/usr/bin/env node
 // sgrok-cli [--check] PROFILE [ARGS...] — start Grok with the AIMoS profile ~/.PROFILE.key.
-import {main} from "../core/launcher.js";
-
-main("grok", process.argv.slice(2));
+import("../core/launcher.js").then(({main}) => main("grok", process.argv.slice(2)));

@@ -1,5 +1,3 @@
 #!/usr/bin/env node
 // scodex-cli [--check] PROFILE [ARGS...] — start Codex with the AIMoS profile ~/.PROFILE.key.
-import {main} from "../core/launcher.js";
-
-main("codex", process.argv.slice(2));
+import("../core/launcher.js").then(({main}) => main("codex", process.argv.slice(2)));

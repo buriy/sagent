@@ -4,6 +4,32 @@ import {execFileSync, spawnSync} from "node:child_process";
 import {mkdirSync, symlinkSync, writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {fixture, repoBin} from "./stubs.js";
+import {transcriptPaths} from "../core/history.js";
+import {transcript} from "../core/sessions.js";
+
+test("transcripts use the correct layout and reject ambiguous UUIDs", t => {
+  const h = fixture();
+  t.after(h.done);
+  const root = join(h.dir,"agent [1]");
+  const id = "ddd61924-8784-4480-98a7-a7fe682e2775";
+  assert.deepEqual(transcriptPaths("codex",root,id),[]);
+  for (const [agent,folder,file] of [
+    ["codex","sessions/2026/12/15","rollout-date-"+id+".jsonl"],
+    ["claude","projects/one",id+".jsonl"],
+    ["grok","sessions/encoded",id+"/updates.jsonl"],
+  ]) {
+    const path = join(root,folder,file);
+    mkdirSync(join(path,".."),{recursive:true});
+    writeFileSync(path,"");
+    assert.equal(transcript(agent,root,id),path);
+    if (agent !== "codex") assert.equal(transcriptPaths(agent,root).length,1);
+  }
+  symlinkSync(join(root,"projects/one"),join(root,"projects/link"));
+  assert.equal(transcriptPaths("claude",root,id).length,1);
+  mkdirSync(join(root,"projects/two"));
+  writeFileSync(join(root,"projects/two",id+".jsonl"),"");
+  assert.throws(()=>transcript("claude",root,id),/found 2/);
+});
 
 test("help and named profiles work without keys", t => {
   const h = fixture({clis:[],keys:{scodex2:null}});

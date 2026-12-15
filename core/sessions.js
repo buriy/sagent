@@ -1,9 +1,10 @@
-import {closeSync, existsSync, fstatSync, globSync, mkdirSync, openSync, readFileSync,
+import {closeSync, existsSync, fstatSync, readdirSync, mkdirSync, openSync, readFileSync,
   readSync, renameSync, statSync, writeFileSync} from "node:fs";
 import {basename, dirname, join} from "node:path";
 import {homedir} from "node:os";
 import {randomUUID} from "node:crypto";
 import {externalMessage, harnesses} from "./harness.js";
+import {transcriptPaths} from "./history.js";
 import {resolveScreen} from "./screens.js";
 
 const home = homedir();
@@ -48,18 +49,9 @@ function config(harness) {
   if (harness === "grok") return process.env.GROK_HOME || join(home, ".grok");
   return process.env.CODEX_HOME || join(home, ".codex");
 }
-function files(harness, dir, id) {
-  const [base, pattern] = {
-    codex:[dir ?? config("codex"), "sessions/*/*/*/rollout-*-"+id+".jsonl"],
-    claude:[dir, "projects/*/"+id+".jsonl"],
-    grok:[dir, "sessions/*/"+id],
-  }[harness];
-  if (!existsSync(base)) return [];
-  return globSync(pattern,{cwd:base}).map(file=>join(base,file));
-}
 export function transcript(harness, dir, id) {
   if (!uuid.test(id)) throw new Error("Invalid session UUID");
-  const matches = files(harness, dir, id);
+  const matches = transcriptPaths(harness, dir ?? config(harness), id);
   if (matches.length !== 1) throw new Error("Expected one transcript for " + id + ", found " + matches.length);
   return harness === "grok" ? join(matches[0],"updates.jsonl") : matches[0];
 }
@@ -106,7 +98,7 @@ function* recent(harness) {
     }
     return;
   }
-  const paths = files(harness, config(harness), "*").map(p=>harness==="grok" ? join(p,"updates.jsonl") : p)
+  const paths = transcriptPaths(harness, config(harness)).map(p=>harness==="grok" ? join(p,"updates.jsonl") : p)
     .filter(existsSync).map(path=>({path,time:statSync(path).mtimeMs})).sort((a,b)=>b.time-a.time);
   for (const {path} of paths) {
     for (const row of rows(path)) {
@@ -161,7 +153,7 @@ function launchOptions(pid) {
 
 export function savedById(profile, id, name, active, nextName) {
   const harness = harnessFor(profile);
-  const matches = existsSync(snapshots) ? globSync("*.json",{cwd:snapshots}).map(f=>read(join(snapshots,f)))
+  const matches = existsSync(snapshots) ? readdirSync(snapshots).filter(f=>!f.startsWith(".") && f.endsWith(".json")).map(f=>read(join(snapshots,f)))
     .filter(s=>s?.session_id === id && s.profile === profile) : [];
   for (const saved of matches) {
     if (!active.has(saved.name)) continue;

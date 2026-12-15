@@ -1,12 +1,12 @@
 [Русский](export.RU.md)
 
-# Deploy sagent 0.1.0
+# Deploy sagent 0.2.0
 
 ## ACP v2
 
 Install Node.js and GNU Screen on the execution host. The archive contains only sagent. Check `node -v` and `screen -v` in the service's environment. Use the same Screen version to start and manage a terminal. In tests, Screen 4.09.01 and 5.0.3 timed out when querying each other's sessions.
 
-Run `make package-acp`. The output in `dist/` contains a local manifest (`sagent.json`), a common archive (`sagent-0.1.0.tar.gz`) and its SHA-256 checksum. Set `ARCHIVE_URL` to an HTTPS URL when building a hosted manifest. The same JavaScript runs on x86-64 and ARM64. See [platform requirements](../README.md).
+Run `make package-acp`. The output in `dist/` contains a local manifest (`sagent.json`), a common archive (`sagent-0.2.0.tar.gz`) and its SHA-256 checksum. Set `ARCHIVE_URL` to an HTTPS URL when building a hosted manifest. The same JavaScript runs on x86-64 and ARM64. See [platform requirements](../README.md).
 
 Verify with `sha256sum -c sagent.sha256` on Linux or `shasum -a 256 -c sagent.sha256` on macOS. Import the manifest and archive together, or extract the archive into an empty directory and launch `bin/sagent-acp` by absolute path.
 

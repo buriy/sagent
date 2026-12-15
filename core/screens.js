@@ -5,12 +5,12 @@ import { createInterface } from "node:readline";
 import { promisify } from "node:util";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
-import { openSync, readSync, closeSync, statSync, globSync, existsSync, readFileSync, readdirSync, readlinkSync } from "node:fs";
+import { openSync, readSync, closeSync, statSync, existsSync, readFileSync, readdirSync, readlinkSync } from "node:fs";
 import { chmod, mkdtemp, open, readFile, rename, rmdir, stat, unlink, writeFile } from "node:fs/promises";
 import { checkScreen, macClient, macDescriptors, macLock, macLockBusy } from "./darwin.js";
 import { codexRuntime, listCodexModels, readGoals } from "./goals.js";
 import { parseModeCommand, planningMode, transcriptModel, lastTurnMode, latestQuestionCall, latestQuestionId, modeChangeNotice } from "./modes.js";
-import { boundary, records } from "./history.js";
+import { boundary, records, transcriptPaths } from "./history.js";
 import { isTerminalSlashCommand, questionView, windowLines } from "./question.js";
 import { approvalPrompt, screenState } from "./screen-state.js";
 import { registrationBeforeInput } from "./registration.js";
@@ -545,7 +545,7 @@ async function resumeClosedScreen(input, signal) {
     savedCwd = saved.cwd;
   }
   const root = process.env.CODEX_HOME || join(homedir(), ".codex");
-  const paths = globSync(join(root, "sessions", "*", "*", "*", "rollout-*-" + input.session + ".jsonl"));
+  const paths = transcriptPaths("codex", root, input.session);
   const meta = paths.length === 1 && cliRollout(paths[0], input.session);
   if (!meta) return "The saved Codex conversation is unavailable. Your message is queued.";
   const cwd = savedCwd ?? meta.cwd;

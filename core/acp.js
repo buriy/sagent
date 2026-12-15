@@ -1,5 +1,5 @@
 import {createHash, randomUUID} from "node:crypto";
-import {mkdirSync} from "node:fs";
+import {mkdirSync, readFileSync} from "node:fs";
 import {readFile, readdir, realpath, rename, stat, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join, isAbsolute, relative} from "node:path";
@@ -11,6 +11,7 @@ import {answerApproval, approvalKey, readScreenViewport, lockTurn, newScreen, wa
 import {ChatImporter} from "./importer.js";
 import {interrupt, prepareTurn} from "./turn.js";
 
+const {version} = JSON.parse(readFileSync(new URL("./package.json",import.meta.url),"utf8"));
 const root = process.env.SAGENT_ACP_ROOT;
 const context = {dataDir:root, tempDir:tmpdir()};
 const profiles = availableProfiles();
@@ -143,7 +144,7 @@ export async function serve(lines, send) {
     if (method === "initialize") {
       if (!Number.isInteger(p.protocolVersion)) throw fault("Protocol version required");
       initialized = p.protocolVersion >= 2;
-      return {protocolVersion:2,info:{name:"sagent",version:"0.1.0"},capabilities:{session:{}}};
+      return {protocolVersion:2,info:{name:"sagent",version},capabilities:{session:{}}};
     }
     if (!initialized) throw fault("Initialize ACP v2 first",-32600);
     if (method === "session/list") {
