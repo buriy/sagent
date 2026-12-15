@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+/dist/
+.env
+.env.*
+*.key
+*.pem
+*.p12
+.sagent/
+*.jsonl
+*.log
+*.tar.gz
+node_modules/

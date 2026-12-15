@@ -1,0 +1,27 @@
+#!/usr/bin/env node
+import {basename} from "node:path";
+import {main, rename} from "../core/cli.js";
+
+const command = basename(process.argv[1]);
+const args = process.argv.slice(2);
+try {
+  if (command === "srename") {
+    if (args.length !== 2) throw new Error("Usage: srename OLD NEW");
+    rename(...args);
+  } else {
+    let profile = command;
+    if (command === "sagent") {
+      if (["--help","-h"].includes(args[0])) {
+        console.log("Usage: sagent --profile {scodex|sclaude|sgrok}[SUFFIX] ARGS...");
+        process.exit(0);
+      }
+      if (args.shift() !== "--profile" || !args.length)
+        throw new Error("Usage: sagent --profile {scodex|sclaude|sgrok}[SUFFIX] ARGS...");
+      profile = args.shift();
+    }
+    await main(profile,args);
+  }
+} catch (error) {
+  console.error("ERROR:",error.message);
+  process.exitCode = 1;
+}

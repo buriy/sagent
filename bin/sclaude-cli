@@ -1,0 +1,5 @@
+#!/usr/bin/env node
+// sclaude-cli [--check] PROFILE [ARGS...] — start Claude with the AIMoS profile ~/.PROFILE.key.
+import {main} from "../core/launcher.js";
+
+main("claude", process.argv.slice(2));
