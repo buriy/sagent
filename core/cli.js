@@ -195,10 +195,18 @@ async function resume(record,network,interactive) {
   if (interactive) attach(lookup(name),profile,name);
 }
 function help(profile) {
-  console.log("Usage: "+profile+" NAME [PROMPT|AGENT_ARGS...] | new [PROMPT]\n"+
-    "  list | history | session NAME [UUID] | stop NAME | restart NAME\n"+
-    "  resume [UUID | NAME [UUID | SAVED_NAME | QUERY] | QUERY] | rename OLD NEW"+
-    (profile.startsWith("scodex")?"\n  --network NAME [PROMPT] | --network {restart|resume} NAME":""));
+  const forms = [
+    "<NAME> [<PROMPT> | <AGENT_ARGS>...]",
+    "new [<PROMPT>]", "list", "history", "session <NAME> [<UUID>]",
+    "stop <NAME>", "restart <NAME>", "rename <OLD_NAME> <NEW_NAME>",
+    "resume [<SAVED_NAME> | <UUID> | <QUERY>]",
+    "resume <NEW_NAME> <SAVED_NAME>", "resume <NEW_NAME> <UUID>", "resume <NEW_NAME> <QUERY>",
+  ];
+  if (profile.startsWith("scodex")) forms.push(
+    "--network <NAME> [<PROMPT>]", "--network restart <NAME>", "--network resume <SAVED_NAME>",
+  );
+  console.log("Usage: "+forms.map(form=>profile+" "+form).join("\n       ")+
+    "\nReplace <NAME> with your terminal name. Omit brackets. Example: "+profile+" stop DEMO");
 }
 export async function main(profile,args) {
   const harness = harnessFor(profile);
@@ -237,7 +245,7 @@ export async function main(profile,args) {
     return;
   }
   if (action==="resume") {
-    if (rest.length>2) throw new Error("Expected resume [NAME] [UUID|QUERY]");
+    if (rest.length>2) throw new Error("Expected resume [<NEW_NAME>] [<SAVED_NAME> | <UUID> | <QUERY>]");
     const name = rest.length===2 ? checkName(rest[0]) : undefined;
     const value = rest.at(-1);
     const saved = value && /^[\w.-]+$/.test(value) ? snapshot(value) : undefined;

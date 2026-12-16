@@ -5,17 +5,17 @@ const command = basename(process.argv[1]);
 const args = process.argv.slice(2);
 import("../core/cli.js").then(async ({main, rename}) => {
   if (command === "srename") {
-    if (args.length !== 2) throw new Error("Usage: srename OLD NEW");
+    if (args.length !== 2) throw new Error("Usage: srename <OLD_NAME> <NEW_NAME>");
     rename(...args);
   } else {
     let profile = command;
     if (command === "sagent") {
       if (["--help","-h"].includes(args[0])) {
-        console.log("Usage: sagent --profile {scodex|sclaude|sgrok}[SUFFIX] ARGS...");
+        console.log("Usage: sagent --profile {scodex|sclaude|sgrok}[<SUFFIX>] <ARGS>...");
         process.exit(0);
       }
       if (args.shift() !== "--profile" || !args.length)
-        throw new Error("Usage: sagent --profile {scodex|sclaude|sgrok}[SUFFIX] ARGS...");
+        throw new Error("Usage: sagent --profile {scodex|sclaude|sgrok}[<SUFFIX>] <ARGS>...");
       profile = args.shift();
     }
     await main(profile,args);

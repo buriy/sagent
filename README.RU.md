@@ -19,11 +19,13 @@ scodex --help
 
 Установка записывает файлы в `$HOME/bin/.sagent` и создаёт ссылки на команды в `$HOME/bin`. Другой каталог можно указать в `PREFIX`. Перед запуском настройте [профиль](docs/README.RU.md).
 
+Здесь `DEMO` — выбранное вами имя терминала. Введите первую команду и отсоединитесь клавишами `Ctrl-a d`. Затем выполните остальные команды. Слова `list`, `stop` и `resume` — подкоманды.
+
 ```sh
-scodex project
+scodex DEMO
 scodex list
-scodex stop project
-scodex resume project
+scodex stop DEMO
+scodex resume DEMO
 ```
 
 ## Проверка

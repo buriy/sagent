@@ -39,6 +39,15 @@ test("help and named profiles work without keys", t => {
     assert.match(execFileSync(join(dir,name),["--help"],{env:h.env,encoding:"utf8"}),new RegExp("Usage: "+name));
 });
 
+test("help separates literal subcommands from terminal names", () => {
+  for (const profile of ["scodex","sclaude","sgrok"]) {
+    const help = execFileSync(join(repoBin,profile),["--help"],{encoding:"utf8"});
+    for (const form of ["stop <NAME>", "rename <OLD_NAME> <NEW_NAME>", "resume <NEW_NAME> <UUID>", "stop DEMO"])
+      assert.ok(help.includes(profile+" "+form),form);
+    assert.equal(help.includes("--network"),profile==="scodex");
+  }
+});
+
 test("history reads UTF-8 across blocks, with and without a final newline", t => {
   const h = fixture();
   t.after(h.done);

@@ -353,7 +353,7 @@ export function main(harness, argv, env = process.env) {
   try {
     const check = argv[0] === "--check";
     const args = check ? argv.slice(1) : argv;
-    if (!args.length) throw new LaunchError(`Usage: ${tag} [--check] PROFILE [${HARNESSES[harness].usage}...]`, 2);
+    if (!args.length) throw new LaunchError(`Usage: ${tag} [--check] <PROFILE> [<${HARNESSES[harness].usage}>...]`, 2);
     const [profile, ...rest] = args;
     if (!NAME.test(profile)) throw new LaunchError(`${tag}: PROFILE may contain only letters, digits, dot, underscore, and hyphen`, 2);
     // The profile family selects the harness, as in sagent and core/harness.js.

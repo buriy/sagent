@@ -19,11 +19,13 @@ scodex --help
 
 Installation writes to `$HOME/bin/.sagent` and links the commands into `$HOME/bin`. Set `PREFIX` to change the destination. Configure a [profile](docs/README.md) before starting a session.
 
+Here `DEMO` is a terminal name you choose. Run the first command and detach with `Ctrl-a d` before running the rest. The words `list`, `stop` and `resume` are subcommands.
+
 ```sh
-scodex project
+scodex DEMO
 scodex list
-scodex stop project
-scodex resume project
+scodex stop DEMO
+scodex resume DEMO
 ```
 
 ## Verify
